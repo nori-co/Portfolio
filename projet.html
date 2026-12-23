@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projet • Nori - T</title>
+  <meta name="description" content="Projet de Nori - T, graphiste.">
+
+  <!-- Police : Inter Tight (Google Fonts). Tu pourras la remplacer par la tienne. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Indique à la page que JavaScript fonctionne (sert à l'animation d'apparition) -->
+  <script>document.documentElement.classList.add('js'); if ('scrollRestoration' in history) history.scrollRestoration = 'manual';</script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page-projet">
+
+  <!-- COLONNE DE GAUCHE (fixe) -->
+  <aside class="side">
+    <div class="hero">
+      <h1><span class="mask"><span class="line">Projet</span></span></h1>
+    </div>
+    <div class="foot">
+      <span id="clock">00:00:00</span>
+      <a href="#">Archive</a>
+      <a href="#">Boutique</a>
+      <a href="#">Vilain bonhomme</a>
+      <a href="#">Mentions légales</a>
+    </div>
+  </aside>
+
+  <!-- COLONNE DE DROITE (défile) : les slides du projet, ajoutés par projet.js -->
+  <main class="works shots" id="shots"></main>
+
+  <!-- LOGO (en haut à gauche ; il traverse l'écran vers la droite quand la page About s'ouvre) -->
+  <a class="name" href="index.html" data-close="about"><img src="medias/Mon_Logo.svg" alt="Nori - T"></a>
+
+  <!-- LIENS EN HAUT À DROITE (à la hauteur du logo) -->
+  <nav class="topnav" aria-label="Navigation">
+    <a href="index.html" data-close="about">Work</a>
+    <a href="#about" data-open="about">About</a>
+    <a href="#contact" data-open="contact">Contact</a>
+  </nav>
+
+  <!-- BOUTON "BACK" : sort du bas de l'écran quand on arrive à la fin des projets -->
+  <div class="back"><a href="#">
+    <svg class="arrow" width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M6 13V1.5M1 6.5l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+    <span>Back to top</span>
+  </a></div>
+
+  <!-- PAGE ABOUT : elle arrive depuis la droite quand on clique sur "About" -->
+  <section class="about" id="about" aria-label="About" aria-hidden="true">
+    <!-- À gauche : la photo (format paysage) et tes liens, superposés -->
+    <div class="about-left">
+      <div class="about-photo">
+        <img src="medias/Moi_Foret.jpg" alt="Nori - T">
+      </div>
+      <ul class="about-links">
+        <!-- remplace les # par tes vrais liens (ex. mailto:ton@adresse.com, https://www.behance.net/...) -->
+        <li><span class="m"><a href="#" style="--i:0">Mail</a></span></li>
+        <li><span class="m"><a href="https://www.behance.net/nori-t" style="--i:1">Behance</a></span></li>
+        <li><span class="m"><a href="https://www.instagram.com/nori.le.cistercien/" style="--i:2">Instagram</a></span></li>
+      </ul>
+    </div>
+
+    <!-- À droite, sous le logo : le texte (script.js le découpe en lignes pour l'animation) -->
+    <p class="about-text">Designer graphique polyvalent, j’articule identité visuelle, motion design et expérience digitale au service de concepts forts et cohérents. Nourri par une solide culture artistique, j’inscris chaque projet dans une réflexion esthétique et stratégique. En veille constante, j’élargis continuellement mon champ d’action, notamment à travers la 3D (Blender), afin d’explorer de nouveaux territoires visuels et repousser les limites créatives.</p>
+  </section>
+
+  <!-- CROIX pour fermer About : apparaît à gauche, du côté opposé au logo -->
+  <button class="about-close" type="button" aria-label="Fermer la page About">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 1.5l13 13M14.5 1.5l-13 13" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+  </button>
+
+  <!-- PAGE CONTACT : vide pour l'instant, elle monte depuis le bas quand on clique sur "Contact" -->
+  <section class="contact" id="contact" role="dialog" aria-modal="true" aria-label="Contact" aria-hidden="true">
+    <button class="contact-close" type="button">
+      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+      <span>Close</span>
+    </button>
+    <!-- Le contenu de la page Contact ira ici -->
+  </section>
+
+  <!-- BOUTON "+" ET MENU CIRCULAIRE -->
+  <div class="menu" id="menu">
+    <nav class="disc" aria-label="Menu principal">
+      <svg viewBox="-120 -120 240 240">
+        <defs>
+          <!-- le cercle sur lequel les textes sont posés -->
+          <path id="circle" d="M0,-88 A88,88 0 1 1 0,88 A88,88 0 1 1 0,-88"/>
+        </defs>
+        <!-- Chaque lien : change le texte et le href.
+             startOffset = position sur le cercle (de 0% à 100%, sens horaire depuis le haut) -->
+        <a href="#"><text text-anchor="middle"><textPath href="#circle" startOffset="8.33%">Archive</textPath></text></a>
+        <a href="#"><text text-anchor="middle"><textPath href="#circle" startOffset="25%">Boutique</textPath></text></a>
+        <a href="#"><text text-anchor="middle"><textPath href="#circle" startOffset="41.67%">Vidéo</textPath></text></a>
+        <a href="#about" data-open="about"><text text-anchor="middle"><textPath href="#circle" startOffset="58.33%">À propos</textPath></text></a>
+        <a href="index.html" data-close="about"><text text-anchor="middle"><textPath href="#circle" startOffset="75%">Projets</textPath></text></a>
+        <a href="#contact" data-open="contact"><text text-anchor="middle"><textPath href="#circle" startOffset="91.67%">Contact</textPath></text></a>
+      </svg>
+    </nav>
+    <button class="toggle" type="button" aria-expanded="false" aria-label="Ouvrir le menu"><i></i><i></i><img src="medias/Gaming.svg" alt=""></button>
+  </div>
+
+  <script src="projets-data.js"></script>
+  <script src="projet.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

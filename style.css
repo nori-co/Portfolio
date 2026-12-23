@@ -1,0 +1,1150 @@
+/* ---------- Base ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0f0f0f;
+  --text: #f2f2f2;
+  --muted: #8a8a8a;
+  --margin: 28px;        /* marge autour du site : côtés, haut et bas (la même partout) */
+  --logo-h: 28px;        /* hauteur du logo au départ */
+  --logo-shrink: .5;     /* taille du logo une fois réduit (.5 = moitié) */
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter Tight', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+
+/* Effet "grain" par-dessus tout le site */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  opacity: .12;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.6'/></svg>");
+}
+
+/* ---------- Colonne de gauche (fixe) ---------- */
+.side {
+  position: fixed;
+  inset: 0 50.5% 0 0;
+  padding: var(--margin);
+}
+/* Logo en haut à gauche : il rétrécit quand on scrolle (classe "scrolled" ajoutée par script.js) */
+.name {
+  position: fixed;
+  top: var(--margin);
+  left: var(--margin);
+  z-index: 8;                        /* au-dessus de la page About */
+  display: block;
+  width: max-content;
+  --s: 1;                            /* taille actuelle (1 = normale) */
+  scale: var(--s);
+  transform-origin: left top;
+  /* le rétrécissement est rapide ; la traversée de l'écran suit le rythme du rideau */
+  transition: scale .8s cubic-bezier(.2, .8, .2, 1),
+              left 1.1s cubic-bezier(.7, 0, .2, 1) .05s,
+              translate 1.1s cubic-bezier(.7, 0, .2, 1) .05s;
+}
+.name img { display: block; height: var(--logo-h); width: auto; }
+body.scrolled .name { --s: var(--logo-shrink); }
+
+h1 {
+  font-size: clamp(40px, 4.4vw, 62px);
+  font-weight: 500;
+  letter-spacing: -0.005em;      /* <- espacement des lettres du titre (0 = normal, négatif = serré) */
+  line-height: 1;
+}
+
+.foot {
+  position: absolute;
+  left: var(--margin);
+  bottom: var(--margin);
+  display: flex;
+  gap: 18px;
+  color: var(--muted);
+}
+.foot #clock { color: var(--text); font-variant-numeric: tabular-nums; }
+.foot a:hover { color: var(--text); }
+
+/* ---------- Colonne de droite (défile) ---------- */
+.works {
+  margin-left: 50.5%;
+  padding: var(--margin) var(--margin) var(--margin) 0;
+  /* Le projet 1 est centré à la même hauteur que "Selected Work" (milieu de l'écran).
+     Pour aligner plutôt le HAUT du slide sur le titre, remplace par : calc(50vh - 22px) */
+  padding-top: max(var(--margin), calc(50vh - (49.5% - var(--margin)) * 9 / 32));
+  /* Même espace en bas : le dernier projet peut remonter au milieu de l'écran, puis le bouton Back apparaît */
+  padding-bottom: max(var(--margin), calc(50vh - (49.5% - var(--margin)) * 9 / 32 - 90px));
+}
+
+article {
+  position: relative;
+  margin-bottom: 44px;
+}
+
+.media {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--bg, #222);
+  color: var(--fg, #fff);
+}
+/* Titre du projet : invisible, apparaît au survol et suit la souris (voir script.js) */
+.media .label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: none;                               /* affiché seulement sur ordinateur (souris) */
+  white-space: nowrap;
+  pointer-events: none;
+  font-size: clamp(22px, 2.6vw, 34px);         /* <- taille du titre */
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity .25s ease;
+}
+@media (hover: hover) {
+  .media .label { display: block; }
+  .media:hover .label { opacity: 1; }
+}
+.media img, .media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.caption {
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  gap: 12px;
+  margin-top: 10px;
+}
+.caption h2 { font-size: 15px; font-weight: 500; }
+.caption p  { color: var(--muted); font-size: 14px; max-width: 62ch; }
+
+/* ---------- Bouton "+" et menu circulaire ---------- */
+.menu {
+  position: fixed;
+  left: 50.2%;
+  top: 50%;
+  z-index: 10;
+}
+
+.toggle {
+  position: absolute;
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  transition: transform .5s cubic-bezier(.2, .8, .2, 1);
+}
+.toggle:hover { transform: scale(1.1); }
+.toggle:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+/* Icône manette : visible quand le menu est fermé */
+.toggle img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  transform: translate(-50%, -50%);
+  transition: opacity .3s, transform .5s cubic-bezier(.2, .8, .2, 1);
+}
+
+/* Croix "×" : apparaît à la place de la manette quand le menu est ouvert */
+.toggle i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 20px;
+  height: 1.5px;
+  background: #111;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity .3s, transform .5s cubic-bezier(.2, .8, .2, 1);
+}
+.menu.open .toggle img { opacity: 0; transform: translate(-50%, -50%) rotate(90deg) scale(.5); }
+.menu.open .toggle i { opacity: 1; }
+.menu.open .toggle i:nth-of-type(1) { transform: translate(-50%, -50%) rotate(45deg); }
+.menu.open .toggle i:nth-of-type(2) { transform: translate(-50%, -50%) rotate(-45deg); }
+
+.disc {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  margin: -120px 0 0 -120px;
+  border-radius: 50%;
+  background: rgba(244, 244, 244, .94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(.4) rotate(-140deg);
+  transition: transform .7s cubic-bezier(.2, .8, .2, 1), opacity .4s, visibility 0s .7s;
+}
+.menu.open .disc {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+
+.disc svg { width: 100%; height: 100%; display: block; }
+.disc text { font-size: 13px; font-weight: 500; fill: #111; letter-spacing: 0; }
+.disc a:hover text, .disc a:focus-visible text { fill: #3563f5; }
+.disc a { outline: none; }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 800px) {
+  .side { position: relative; inset: auto; padding: var(--margin) var(--margin) 0; }
+  .hero { position: static; transform: none; margin: 56px 0 28px 0; }
+  .index { position: static; margin-top: 20px; }
+  .foot { position: static; margin-bottom: 8px; flex-wrap: wrap; }
+  .works { margin-left: 0; padding: var(--margin); }
+  .caption { grid-template-columns: 1fr; gap: 4px; }
+
+  .menu { left: 50%; top: auto; bottom: 150px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disc, .toggle { transition: none; }
+}
+
+/* ---------- Apparition des projets au défilement ---------- */
+/* Au départ, chaque projet est invisible et décalé vers le bas.
+   Quand il entre dans l'écran, JavaScript lui ajoute la classe "in" :
+   il apparaît en fondu et remonte se caler à sa place, sous le précédent. */
+.js article {
+  opacity: 0;
+  transform: translateY(80px);               /* distance de glissement */
+  transition: opacity .9s ease,              /* durée du fondu */
+              transform 1.1s cubic-bezier(.2, .8, .2, 1);  /* durée du glissement */
+}
+.js article.in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js article { opacity: 1; transform: none; transition: none; }
+}
+
+/* Le premier projet est déjà à sa place dès le chargement : simple fondu, sans glissement */
+.js article:first-child { transform: none; }
+
+/* ---------- Titre "Selected Work" : monte depuis le bas, comme caché par un masque ---------- */
+h1 .mask {
+  display: block;
+  overflow: hidden;                 /* le "masque" : ce qui dépasse est caché */
+  padding: .08em 0 .12em;
+  margin: -.08em 0 -.12em;
+}
+/* inline-block est indispensable : sans lui, une lettre ne peut pas bouger (transform) */
+h1 .line, h1 .char { display: inline-block; }
+/* Chaque lettre (.char) monte l'une après l'autre : le décalage vient de --i (numéro de la lettre) */
+.js h1:not(.split) .line { visibility: hidden; }   /* évite un flash avant le découpage en lettres */
+.js h1 .char {
+  transform: translateY(115%);                      /* au départ : cachée sous le masque */
+  transition: transform 1s cubic-bezier(.2, .8, .2, 1) calc(.15s + var(--i) * .055s);  /* .055s = délai entre 2 lettres */
+}
+.js.ready h1 .char { transform: none; }             /* "ready" est ajouté par script.js au chargement */
+
+/* ---------- Léger zoom au survol d'un projet ---------- */
+.media { transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+@media (hover: hover) {
+  .media:hover { transform: scale(1.02); }   /* <- 1.02 = +2 %, très léger */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js h1 .char { transform: none; transition: none; }
+}
+
+/* ---------- Liens en haut à droite (Work / About / Contact) ---------- */
+.topnav {
+  position: fixed;
+  top: var(--margin);                         /* même hauteur que le logo */
+  right: var(--margin);                        /* aligné sur le bord droit des projets */
+  z-index: 6;                        /* sous la page About : le rideau le recouvre */
+  height: var(--logo-h);
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  color: #fff;
+  mix-blend-mode: difference;        /* reste lisible quand un slide passe dessous */
+  transition: transform .8s cubic-bezier(.2, .8, .2, 1);
+}
+.topnav a { opacity: .75; transition: opacity .25s; }
+.topnav a:hover { opacity: 1; }
+/* suit le logo quand il rétrécit : même ligne centrale */
+body.scrolled .topnav { transform: translateY(calc(var(--logo-h) * (1 - var(--logo-shrink)) / -2)); }
+
+/* ---------- Bouton "Back" : sort du bas de l'écran, comme caché par un masque ---------- */
+.back {
+  position: fixed;
+  right: var(--margin);
+  bottom: var(--margin);
+  z-index: 8;
+  overflow: hidden;                  /* le "cache" */
+  padding: .15em 0 .25em;
+  color: #fff;
+  mix-blend-mode: difference;
+}
+.back a {
+  display: flex;
+  align-items: center;
+  gap: 8px;                          /* espace entre la flèche et le texte */
+  visibility: hidden;
+  transform: translateY(130%);       /* caché sous le cache */
+  transition: transform .9s cubic-bezier(.2, .8, .2, 1), visibility 0s .9s;
+}
+.back .arrow { transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.back a:hover .arrow { transform: translateY(-3px); }   /* la flèche monte au survol */
+body.at-end .back a {              /* "at-end" est ajouté par script.js en fin de page */
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .back a, .topnav { transition: none; }
+}
+
+/* ---------- Page Contact : monte depuis le bas, progressivement ---------- */
+.contact {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  background: var(--bg);                 /* <- couleur de la page (essaie #f2f2f2 pour une page claire) */
+  clip-path: inset(100% 0 0 0);          /* au départ : entièrement caché, sous le bas de l'écran */
+  visibility: hidden;
+  transition: clip-path 1.1s cubic-bezier(.7, 0, .2, 1), visibility 0s 1.1s;
+}
+body.contact-open .contact {
+  clip-path: inset(0 0 0 0);             /* ouverte : la page a monté jusqu'en haut */
+  visibility: visible;
+  transition-delay: 0s;
+}
+body.contact-open, body.about-open { overflow: hidden; }  /* on bloque le défilement derrière */
+
+.contact-close {
+  position: absolute;
+  top: var(--margin);
+  right: var(--margin);
+  height: var(--logo-h);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+.contact-close:hover svg { transform: rotate(90deg); }
+.contact-close svg { transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
+
+/* le bouton rond du menu se cache pendant que la page Contact est ouverte */
+.menu { transition: opacity .4s, visibility 0s; }
+body.contact-open .menu, body.about-open .menu { opacity: 0; visibility: hidden; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .contact { transition: none; }
+}
+
+/* ---------- Page About : arrive depuis la droite, comme un rideau ---------- */
+.about {
+  position: fixed;
+  inset: 0;
+  z-index: 7;                            /* sous le logo et les liens du haut, qui restent visibles */
+  background: var(--bg);                 /* <- couleur de la page */
+  clip-path: inset(0 0 0 100%);          /* au départ : caché, à droite de l'écran */
+  visibility: hidden;
+  transition: clip-path 1.1s cubic-bezier(.7, 0, .2, 1), visibility 0s 1.1s;
+}
+body.about-open .about {
+  clip-path: inset(0 0 0 0);             /* ouverte : le rideau a traversé tout l'écran */
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+/* Pendant que About est ouverte : le logo file à droite ; le rideau recouvre les liens Work / About / Contact */
+body.about-open .name {
+  left: 100%;
+  translate: calc(-100% * var(--s) - var(--margin)) 0;
+}
+body.about-open .back a { transform: translateY(130%); }   /* le bouton Back reste caché */
+
+@media (prefers-reduced-motion: reduce) {
+  .about, .name { transition: none; }
+}
+
+/* ---------- Croix de fermeture de About (côté gauche, opposé au logo) ---------- */
+.about-close {
+  position: fixed;
+  top: var(--margin);
+  left: var(--margin);
+  z-index: 8;
+  height: var(--logo-h);
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  mix-blend-mode: difference;        /* lisible quelle que soit la couleur de la page */
+  cursor: pointer;
+  /* cachée au départ ; à la fermeture elle disparaît vite */
+  opacity: 0;
+  visibility: hidden;
+  transform: rotate(-90deg) scale(.4);
+  transition: opacity .25s, transform .4s cubic-bezier(.2, .8, .2, 1), visibility 0s .4s;
+}
+body.about-open .about-close {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  /* elle apparaît après le passage du rideau (.7s de délai) */
+  transition: opacity .4s .7s, transform .7s cubic-bezier(.2, .8, .2, 1) .7s, visibility 0s .7s;
+}
+.about-close svg { transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
+.about-close:hover svg { transform: rotate(90deg); }
+.about-close:focus-visible { outline: 2px solid #fff; outline-offset: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .about-close { transition: none; }
+}
+
+/* ---------- Bloc titre + liste des projets (colonne de gauche) ---------- */
+.hero {
+  position: absolute;
+  left: calc(var(--margin) - 2px);   /* -2px : aligne optiquement la lettre S sur le logo */
+  top: 50%;
+  transform: translateY(-50%);
+  width: max-content;                /* le bloc a exactement la largeur du titre */
+}
+
+/* La liste : sous le titre, collée à droite = bord droit du "k" de "Work" */
+.index {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 1px;                  /* <- espace entre le titre et la liste */
+  list-style: none;
+  text-align: right;
+  font-size: 12px;                   /* <- taille de la liste */
+  font-weight: 300;                  /* plus léger que le titre (500) */
+  line-height: 1.45;
+  letter-spacing: 0.03em;
+}
+.index .m { display: inline-block; overflow: hidden; vertical-align: top; }   /* le "cache" de chaque ligne */
+.index a { position: relative; display: inline-block; }
+
+/* Soulignement : il se retire de gauche à droite au survol, et revient dans le même sens */
+.index a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1px;
+  height: 1px;
+  background: currentColor;
+  transform-origin: left;
+  transform: scaleX(1);
+  transition: transform .55s cubic-bezier(.7, 0, .2, 1);
+}
+.index a:hover::after, .index a:focus-visible::after {
+  transform-origin: right;           /* ancré à droite : le trait rétrécit en partant de la gauche */
+  transform: scaleX(0);
+}
+
+/* Apparition : après le titre, chaque ligne glisse de la gauche vers la droite derrière son cache */
+.js .index a {
+  transform: translateX(-110%);
+  transition: transform .9s cubic-bezier(.2, .8, .2, 1) calc(1.35s + var(--i) * .07s);  /* 1.35s = attente après le titre ; .07s = délai entre 2 lignes */
+}
+.js.ready .index a { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js .index a { transform: none; transition: none; }
+}
+
+/* ---------- Titre : un "cache" par mot (permet les titres sur plusieurs lignes) ---------- */
+.hero { max-width: calc(50.5vw - var(--margin) * 2); }   /* le titre passe à la ligne avant la colonne des slides */
+h1 .word {
+  display: inline-block;
+  vertical-align: top;
+  white-space: nowrap;
+  overflow: hidden;                      /* le cache : les lettres montent depuis le bas de leur mot */
+  padding: .08em .04em .12em;
+  margin: -.08em -.04em -.12em;
+}
+
+/* ---------- Départ vers un projet : tout s'efface autour du slide choisi ---------- */
+html.leaving { overflow: hidden; }
+html.leaving .side, html.leaving .name, html.leaving .topnav, html.leaving .back,
+html.leaving .menu, html.leaving .caption, html.leaving article:not(.chosen) {
+  opacity: 0;
+  transition: opacity .9s ease;          /* <- durée de l'effacement */
+}
+html.leaving a:not(.media), html.leaving button { pointer-events: none; }
+
+/* puis le slide disparaît à son tour */
+html.leaving-last .chosen .media {
+  opacity: 0;
+  transform: scale(.97);
+  transition: opacity .4s ease, transform .5s cubic-bezier(.7, 0, .2, 1);
+}
+
+/* ---------- Page projet : les slides empilés à droite, séparés par 1px ---------- */
+.shots {
+  padding: var(--margin) var(--margin) var(--margin) 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;                              /* <- épaisseur de la séparation entre les slides */
+}
+.shot {
+  position: relative;
+  aspect-ratio: 16 / 9;                  /* pour les blocs de couleur ; les vraies images gardent leur format */
+  background: var(--bg, #222);
+  overflow: hidden;
+}
+.shot.is-media { aspect-ratio: auto; background: none; }
+.shot img, .shot video { display: block; width: 100%; height: auto; }
+
+.js .shot {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity .9s ease, transform 1.1s cubic-bezier(.2, .8, .2, 1);
+}
+.js .shot.in { opacity: 1; transform: none; }
+
+@media (max-width: 800px) {
+  .shots { padding: var(--margin); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .shot { opacity: 1; transform: none; transition: none; }
+}
+
+/* ============================================================
+   Page projet : colonne des slides plus large
+   ============================================================ */
+@media (min-width: 801px) {
+  .page-projet { --split: 40%; }                     /* <- bord gauche des slides : plus petit = slides plus larges */
+  .page-projet .works { margin-left: var(--split); }
+  .page-projet .side  { right: calc(100% - var(--split)); }
+  .page-projet .hero  { max-width: calc(100% - var(--margin) * 2); }
+  .page-projet .menu  { left: var(--split); }
+  .page-projet .foot  { flex-wrap: wrap; row-gap: 4px; max-width: calc(100% - var(--margin) * 2); }
+}
+
+/* ============================================================
+   AJUSTEMENTS : en-tête, pages projet, version téléphone
+   ============================================================ */
+:root { --header: calc(var(--margin) * 2 + var(--logo-h)); }   /* hauteur de la zone logo + liens du haut */
+
+/* Pages projet : plus de bouton rond, et le 1er slide démarre sous le logo et les liens */
+.page-projet .menu { display: none; }
+.shots { padding-top: var(--header); }
+
+/* Accueil : l'image d'aperçu remplit exactement le cadre du slide */
+.media img, .media video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;               /* cover = l'image remplit le cadre (bords rognés) ; contain = l'image entière visible */
+}
+
+/* Version téléphone */
+@media (max-width: 800px) {
+  :root { --margin: 18px; --logo-h: 22px; }
+  body { display: flex; flex-direction: column; padding-top: var(--header); }
+  .side { display: contents; }                                  /* le titre et le footer se placent dans la page */
+  .hero {
+    order: 1;
+    position: static;
+    transform: none;
+    width: fit-content;
+    max-width: calc(100% - var(--margin) * 2 + 2px);
+    align-self: flex-start;
+    margin: 0 0 28px calc(var(--margin) - 2px);
+  }
+  h1 { font-size: clamp(34px, 11vw, 52px); }
+  .index { position: static; margin-top: 12px; }
+  .works { order: 2; margin-left: 0; padding: 0 var(--margin) var(--margin); }
+  .shots { padding: 0 var(--margin) var(--margin); }
+  .foot { order: 3; position: static; flex-wrap: wrap; row-gap: 4px; max-width: none; padding: 0 var(--margin) var(--margin); }
+  .topnav { gap: 14px; font-size: 13px; }
+  html.leaving .hero, html.leaving .foot { opacity: 0; transition: opacity .9s ease; }
+}
+
+/* ============================================================
+   VOILE FLOU sous le logo et les liens du haut
+   ============================================================ */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--header);                /* même hauteur que la zone du logo et des liens */
+  z-index: 5;                           /* au-dessus des slides, sous le logo et les liens */
+  pointer-events: none;
+  background: rgba(15, 15, 15, .6);     /* léger voile sombre : invisible sur le fond noir, adoucit les slides clairs */
+  -webkit-backdrop-filter: blur(28px);
+  backdrop-filter: blur(28px);          /* <- 28px = très flou ; plus grand = plus flou */
+  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  mask-image: linear-gradient(to bottom, #000 70%, transparent);   /* le flou s'estompe vers le bas : pas de bord net */
+}
+.topnav { mix-blend-mode: normal; }     /* le texte reste blanc, lisible sur le voile */
+html.leaving body::before { opacity: 0; transition: opacity .9s ease; }
+
+/* ============================================================
+   FOOTER ne touche plus les slides + PAGE ABOUT
+   ============================================================ */
+
+/* Footer : il passe à la ligne au lieu de déborder sous les slides ; du vide sous le dernier slide */
+@media (min-width: 801px) {
+  .foot { flex-wrap: wrap; row-gap: 4px; max-width: calc(100% - var(--margin) * 2); }
+  .shots { padding-bottom: calc(var(--margin) + 56px); }      /* <- vide sous le dernier slide */
+}
+@media (max-width: 800px) {
+  .shots { padding-bottom: calc(var(--margin) * 2); }
+}
+
+/* ----- Le logo grossit d'abord, puis traverse l'écran et se cale à droite, un peu plus bas ----- */
+:root {
+  --logo-grow: 2.4;      /* taille du logo sur la page About (1 = taille normale) */
+  --logo-dy: 14px;       /* de combien il descend sous la marge du haut */
+}
+.name {
+  transition: scale .9s cubic-bezier(.2, .8, .2, 1),
+              left 1.1s cubic-bezier(.7, 0, .2, 1) .25s,
+              translate 1.1s cubic-bezier(.7, 0, .2, 1) .25s,
+              top 1.1s cubic-bezier(.7, 0, .2, 1) .25s;       /* .25s = il grossit avant de partir */
+}
+body.about-open .name {
+  --s: var(--logo-grow);
+  top: calc(var(--margin) + var(--logo-dy));
+}
+
+/* ----- À gauche : la photo et les liens ----- */
+.about-left {
+  position: absolute;
+  left: var(--margin);
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(34vw, 520px);
+  opacity: 0;
+  transition: opacity .3s;
+}
+body.about-open .about-left { opacity: 1; transition: opacity .9s .8s; }   /* apparaît après le rideau */
+
+.about-photo { aspect-ratio: 4 / 3; background: #cfcfcf; overflow: hidden; }   /* format carré */
+.about-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.about-links {
+  position: absolute;
+  left: 0;                              /* collé à gauche, comme la photo */
+  top: calc(100% - 28px);               /* commence un peu au-dessus du bas de la photo : superposé */
+  list-style: none;
+  color: #fff;
+  mix-blend-mode: difference;           /* lisible sur la photo comme sur le fond noir */
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 1.45;
+  letter-spacing: .03em;
+}
+.about-links .m { display: inline-block; overflow: hidden; vertical-align: top; }
+.about-links a { position: relative; display: inline-block; }
+.about-links a::after {                 /* même soulignement dynamique que la liste de l'accueil */
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1px;
+  height: 1px;
+  background: currentColor;
+  transform-origin: left;
+  transform: scaleX(1);
+  transition: transform .55s cubic-bezier(.7, 0, .2, 1);
+}
+.about-links a:hover::after, .about-links a:focus-visible::after {
+  transform-origin: right;
+  transform: scaleX(0);
+}
+
+/* ----- À droite, sous le logo : le texte, ligne par ligne ----- */
+.about-text {
+  position: absolute;
+  right: var(--margin);
+  top: calc(var(--margin) + var(--logo-dy) + var(--logo-h) * var(--logo-grow) + 28px);   /* sous le logo agrandi */
+  width: min(440px, 38vw);
+  text-align: right;
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+}
+.about-text .lm {                        /* le "cache" de chaque ligne */
+  display: block;
+  overflow: hidden;
+  padding: .1em 0 .2em;
+  margin: -.1em 0 -.2em;
+}
+.about-text .li {
+  display: inline-block;
+  white-space: nowrap;
+  transform: translateY(115%);           /* caché sous le cache */
+  transition: transform .35s ease;
+}
+body.about-open .about-text .li {        /* chaque ligne monte à son tour */
+  transform: none;
+  transition: transform 1s cubic-bezier(.2, .8, .2, 1) calc(1s + var(--n) * .1s);   /* 1s = attente après le rideau ; .1s = délai entre 2 lignes */
+}
+
+@media (max-width: 800px) {
+  :root { --logo-grow: 2; }
+  .about-text { left: var(--margin); width: auto; }
+  .about-left { top: auto; bottom: calc(var(--margin) + 40px); transform: none; width: 72vw; }
+}
+
+
+
+
+
+
+/* ============================================================
+   PAGE ABOUT : mise en page resserrée et alignée
+   ============================================================ */
+:root {
+  --about-margin: 16px;      /* marges de la page About (plus serrées que le reste du site) */
+  --photo-w: min(40vw, 600px);   /* largeur de la photo */
+  --ph: .5625;               /* hauteur ÷ largeur : .5625 = 16/9 ; .75 = 4/3 ; .4 = très allongé */
+  --photo-focus: 50% 25%;    /* partie de la photo qu'on garde quand elle est recadrée (horizontal vertical) */
+  --links-gap: 20px;         /* espace entre la photo et les liens */
+}
+
+/* La rangée photo + texte démarre à la même hauteur, jamais sous le logo */
+.about {
+  --row-top: max(
+    calc(50% - var(--photo-w) * var(--ph) / 2),
+    calc(var(--about-margin) + var(--logo-dy) + var(--logo-h) * var(--logo-grow) + 58px)
+  );
+}
+
+/* Logo et croix : marges resserrées */
+body.about-open .name {
+  top: calc(var(--about-margin) + var(--logo-dy));
+  translate: calc(-100% * var(--s) - var(--about-margin)) 0;
+}
+.about-close { top: var(--about-margin); left: var(--about-margin); }
+
+/* Photo : sa hauteur est calculée directement, l'image la remplit et est recadrée */
+.about-left {
+  left: var(--about-margin);
+  top: var(--row-top);
+  transform: none;
+  width: var(--photo-w);
+}
+.about-photo {
+  position: relative;
+  aspect-ratio: auto;
+  height: calc(var(--photo-w) * var(--ph));
+}
+.about-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--photo-focus);
+}
+
+/* Liens : à droite de la photo, collés à gauche, alignés sur le bas de la photo */
+.about-links {
+  left: calc(100% + var(--links-gap));
+  top: auto;
+  bottom: 0;                            /* pour les aligner sur le haut de la photo : top: 0; bottom: auto; */
+  mix-blend-mode: normal;
+}
+
+/* Texte : à la hauteur de la photo, plus grand et plus aéré */
+.about-text {
+  top: var(--row-top);
+  right: var(--about-margin);
+  width: min(520px, 40vw);
+  font-size: 17px; /* Taille de la police du texte de présentation */
+  line-height: 2.2;
+  letter-spacing: -0.01em;
+}
+
+@media (max-width: 800px) {
+  :root { --photo-w: 72vw; --about-margin: 14px; }
+  .about-text {
+    top: calc(var(--about-margin) + var(--logo-dy) + var(--logo-h) * var(--logo-grow) + 22px);
+    left: var(--about-margin);
+    width: auto;
+    font-size: 16px;
+  }
+  .about-left { top: auto; bottom: calc(var(--about-margin) + 70px); }
+  .about-links { left: 0; top: calc(100% + 12px); bottom: auto; }
+}
+
+
+
+
+/* ============================================================
+   PAGE ABOUT : marges plus grandes + photo en hauteur
+   (ces valeurs remplacent celles du bloc précédent)
+   ============================================================ */
+:root {
+  --about-margin: 48px;                                    /* marges de la page About : plus grand = plus d'air autour */
+  --ph: 1.3333;                                            /* hauteur ÷ largeur de la photo : 1.3333 = 3:4 en hauteur ; 1.5 = 2:3 ; 1.25 = 4:5 */
+  --photo-h: min(70vh, 720px, calc(100vh - var(--about-margin) * 2 - var(--logo-dy) - var(--logo-h) * var(--logo-grow) - 28px));   /* hauteur de la photo : jamais plus haute que la place disponible */
+  --photo-w: min(calc(var(--photo-h) / var(--ph)), 40vw);  /* largeur déduite de la hauteur */
+  --photo-focus: 50% 80%;                                  /* partie gardée si la photo est recadrée */
+}
+
+@media (max-width: 800px) {
+  :root { --about-margin: 22px; --photo-w: 44vw; }
+  .about-left { bottom: calc(var(--about-margin) + 20px); }
+  .about-links { left: calc(100% + var(--links-gap)); top: auto; bottom: 0; }   /* les liens restent à droite de la photo */
+}
+
+
+
+/* ============================================================
+   PAGES PROJET : sous-titres dépliables (Context, Challenge...) + liens de About plus gros
+   ============================================================ */
+:root { --accent: #ff5a36; }            /* couleur de la croix quand une section est ouverte */
+
+/* Liens de la page About (Mail, Behance, Instagram) : change simplement la taille */
+.about-links { font-size: 16px; }       /* <- était 12px */
+
+/* Sur ordinateur : le titre remonte en haut de la colonne pour laisser la place aux textes */
+@media (min-width: 801px) {
+  .page-projet .hero {
+    top: var(--header);
+    transform: none;
+    width: calc(100% - var(--margin) * 2 + 2px);
+    max-height: calc(100vh - var(--header) - var(--margin) - 56px);   /* ne descend jamais sur le footer */
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .page-projet .hero::-webkit-scrollbar { display: none; }
+}
+@media (max-width: 800px) {
+  .page-projet .hero { width: calc(100% - var(--margin) * 2 + 2px); }
+  .sec-head { font-size: 15px; }
+}
+
+.sections { margin-top: 32px; }
+
+/* apparition : après le titre, chaque ligne arrive à son tour */
+.js .sec {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity .8s ease calc(1.3s + var(--k) * .08s),
+              transform .9s cubic-bezier(.2, .8, .2, 1) calc(1.3s + var(--k) * .08s);
+}
+.js.ready .sec { opacity: 1; transform: none; }
+
+/* la ligne cliquable : titre à gauche, croix à droite */
+.sec-head {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-align: left;
+  cursor: pointer;
+  transition: color .3s;
+}
+.sec-head:hover, .sec.is-open .sec-head { color: var(--text); }
+.sec-head:focus-visible { outline: 1px solid var(--text); outline-offset: 4px; }
+
+/* le "+" devient un "×" (et prend la couleur d'accent) quand la section s'ouvre */
+.sec-icone {
+  position: relative;
+  flex: none;
+  width: 11px;
+  height: 11px;
+  transition: transform .5s cubic-bezier(.2, .8, .2, 1), color .3s;
+}
+.sec-icone::before, .sec-icone::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: 1.5px;
+  background: currentColor;
+  transform: translateY(-50%);
+}
+.sec-icone::after { transform: translateY(-50%) rotate(90deg); }
+.sec.is-open .sec-icone { transform: rotate(45deg); color: var(--accent); }
+
+/* le texte se déploie en douceur */
+.sec-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows .7s cubic-bezier(.2, .8, .2, 1), visibility 0s .7s;
+}
+.sec-panel > div { min-height: 0; overflow: hidden; }
+.sec.is-open .sec-panel { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+
+.sec-texte {
+  padding: 8px 0 0;
+  color: rgba(242, 242, 242, .72);
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity .3s ease, transform .3s ease;
+}
+.sec-texte:last-child { padding-bottom: 18px; }
+.sec.is-open .sec-texte {
+  opacity: 1;
+  transform: none;
+  transition: opacity .6s ease .15s, transform .7s cubic-bezier(.2, .8, .2, 1) .15s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .sec { opacity: 1; transform: none; transition: none; }
+  .sec-panel, .sec-icone, .sec-texte { transition: none; }
+}
+
+
+
+/* ============================================================
+   PAGES PROJET : le titre reste au milieu, les sections passent dessous (en plus petit)
+   (ces règles remplacent celles du bloc précédent)
+   ============================================================ */
+@media (min-width: 801px) {
+  .page-projet .hero {
+    top: 50%;                           /* le titre est au milieu de l'écran, comme sur l'accueil */
+    transform: translateY(-50%);
+    max-height: none;
+    overflow: visible;
+  }
+  .page-projet .sections {
+    position: absolute;                 /* sous le titre, sans jamais le déplacer */
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin-top: 22px;                   /* <- espace entre le titre et les sections */
+    overflow-y: auto;                   /* défile tout seul s'il manque de la place (hauteur réglée par projet.js) */
+    scrollbar-width: none;
+  }
+  .page-projet .sections::-webkit-scrollbar { display: none; }
+
+  /* sections plus petites */
+  .page-projet .sec-head { font-size: 13px; padding: 5px 0; }
+  .page-projet .sec-icone { width: 9px; height: 9px; }
+  .page-projet .sec-texte { font-size: 12px; line-height: 1.45; padding-top: 6px; }
+  .page-projet .sec-texte:last-child { padding-bottom: 14px; }
+}
+
+
+/* ============================================================
+   FOND QUI GRÉSILLE (grain animé) : remplace le bruit statique
+   ============================================================ */
+:root {
+  --grain-opacity: .15;     /* intensité du grain (0 = invisible, .3 = très marqué) */
+  --grain-speed: .9s;       /* durée d'un cycle de 10 images : plus petit = grésille plus vite */
+}
+body::after {
+  inset: -220px;            /* plus grand que l'écran : le grain bouge sans jamais montrer de bord */
+  opacity: var(--grain-opacity);
+  animation: grain var(--grain-speed) steps(1, end) infinite;
+}
+@keyframes grain {
+  0%, 100% { transform: translate(0, 0); }
+  10% { transform: translate(-90px, -140px); }
+  20% { transform: translate(-170px, 60px); }
+  30% { transform: translate(80px, -190px); }
+  40% { transform: translate(-60px, 170px); }
+  50% { transform: translate(-150px, 100px); }
+  60% { transform: translate(160px, -30px); }
+  70% { transform: translate(30px, 150px); }
+  80% { transform: translate(120px, 190px); }
+  90% { transform: translate(-110px, -80px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::after { animation: none; }       /* grain fixe pour les personnes qui préfèrent moins de mouvement */
+}
+
+
+/* ============================================================
+   FOND "TÉLÉ" : grain très léger qui scintille, avec un soupçon de couleur (dessiné par script.js)
+   ============================================================ */
+body::after { display: none; }           /* on retire le grain précédent */
+#grain {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 9;                            /* par-dessus tout le site, sans bloquer les clics */
+  pointer-events: none;
+  mix-blend-mode: screen;                /* le grain ne fait qu'éclaircir légèrement, comme sur un écran */
+  image-rendering: pixelated;            /* grain net, pixel par pixel */
+}
+
+
+
+/* ============================================================
+   PAGE ABOUT CLAIRE : fond clair qui grésille, textes noirs, logo noir
+   ============================================================ */
+:root {
+  --about-bg: #faf5f3;       /* couleur de fond de la page About */
+  --ink: #0f0f0f;            /* couleur des textes et du logo sur la page About */
+}
+.about { background: var(--about-bg); }
+.about-text, .about-links { color: var(--ink); }
+
+/* Le logo blanc passe SOUS la page About (le rideau le recouvre).
+   Une copie noire du logo vit DANS la page About : le rideau la découpe, donc le logo est
+   blanc avant le rideau et devient noir pile au moment où il le franchit. */
+.name { z-index: 6; }
+.about .name { z-index: 1; }
+
+/* Même grain que le reste du site, mais qui assombrit légèrement (dessiné par script.js) */
+#grain-clair {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  image-rendering: pixelated;
+}
+
+
+
+
+/* ============================================================
+   PAGE CONTACT : "Get in touch", adresse mail, liens (le contenu est créé par script.js)
+   ============================================================ */
+
+/* Titre : même place et même taille que "Selected Work" sur l'accueil */
+.contact-hero {
+  position: absolute;
+  left: calc(var(--margin) - 2px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: max-content;
+  max-width: calc(100% - var(--margin) * 2);
+}
+/* Apparition lettre par lettre, déclenchée à l'ouverture de la page (comme "Selected Work" au chargement) */
+.js .contact h1 .char {
+  transform: translateY(115%);
+  transition: transform .3s ease;
+}
+body.contact-open .contact h1 .char {
+  transform: none;
+  transition: transform 1s cubic-bezier(.2, .8, .2, 1) calc(.85s + var(--i) * .055s);   /* .85s = attente après le rideau ; .055s = délai entre 2 lettres */
+}
+
+/* Adresse mail : sous le titre, collée à droite comme la liste de l'accueil */
+.contact-mail {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 14px;
+  font-size: 18px;                       /* <- taille de l'adresse */
+  font-weight: 300;
+  letter-spacing: .02em;
+  line-height: 1.4;
+}
+
+/* Liens : à droite, mêmes marges larges que la page About */
+.contact-links {
+  position: absolute;
+  right: var(--about-margin);
+  top: 50%;
+  transform: translateY(-50%);
+  list-style: none;
+  text-align: right;
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 1.45;
+  letter-spacing: .03em;
+}
+.contact-close { top: var(--about-margin); right: var(--about-margin); }   /* le bouton Close suit les mêmes marges */
+
+/* Chaque ligne : cache + soulignement qui se retire de gauche à droite au survol */
+.contact .m { display: inline-block; overflow: hidden; vertical-align: top; }
+.c-lien { position: relative; display: inline-block; color: var(--text); }
+.c-lien::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1px;
+  height: 1px;
+  background: currentColor;
+  transform-origin: left;
+  transform: scaleX(1);
+  transition: transform .55s cubic-bezier(.7, 0, .2, 1);
+}
+.c-lien:hover::after, .c-lien:focus-visible::after { transform-origin: right; transform: scaleX(0); }
+
+/* Apparition : après le titre, chaque ligne glisse de la gauche vers la droite derrière son cache */
+.js .c-lien { transform: translateX(-110%); transition: transform .3s ease; }
+body.contact-open .c-lien {
+  transform: none;
+  transition: transform .9s cubic-bezier(.2, .8, .2, 1) calc(1.5s + var(--i) * .07s);
+}
+
+@media (max-width: 800px) {
+  .contact-close { top: var(--margin); right: var(--margin); }
+  .contact-links { top: calc(50% + 120px); left: var(--margin); right: auto; transform: none; text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .contact h1 .char, .js .c-lien { transform: none; transition: none; }
+}
+
+/* ============================================================
+   PAGES PROJET : slides côte à côte (2 ou 3 sur une même ligne)
+   ============================================================ */
+.shot-row {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 2), 1fr);   /* colonnes de largeur égale */
+  gap: 1px;                                          /* même séparation fine qu'entre les lignes */
+}
+/* dans une ligne, les images prennent toute la hauteur de la ligne (recadrées si les formats diffèrent) */
+.shot-row .shot img, .shot-row .shot video { height: 100%; object-fit: cover; }
+
+/* sur téléphone, les slides d'une ligne passent l'un sous l'autre */
+@media (max-width: 800px) {
+  .shot-row { grid-template-columns: 1fr; }
+  .shot-row .shot img, .shot-row .shot video { height: auto; }
+}
