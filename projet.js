@@ -17,6 +17,7 @@
     { titre: 'Result',
       texte: 'Nullam arcu, aliquam consequat. Curabitur augue lorem, dapibus quis, laoreet et, pretium ac, nisi.' }
   ];
+  const DOSSIER_LOGOS = 'medias/Logiciels/';   // dossier où sont tes petits logos (svg) pour la rubrique « Logiciels »
   const OUVRIR_PAR_DEFAUT = 0;   // numéro de la section ouverte au chargement (0 = la première ; -1 = tout fermé)
 
   const slug = new URLSearchParams(location.search).get('p');
@@ -60,12 +61,29 @@
       panneau.setAttribute('role', 'region');
       panneau.setAttribute('aria-labelledby', bouton.id);
       const interieur = document.createElement('div');
-      s.texte.split(/\n\s*\n/).forEach(paragraphe => {         // une ligne vide dans le texte = un nouveau paragraphe
+      (s.texte || '').split(/\n\s*\n/).filter(t => t.trim()).forEach(paragraphe => {   // une ligne vide dans le texte = un nouveau paragraphe
         const para = document.createElement('p');
         para.className = 'sec-texte';
         para.textContent = paragraphe.trim();
         interieur.appendChild(para);
       });
+
+      // petits logos (par exemple les logiciels) : logos: ['Blender_fin.svg', ...]
+      if (s.logos && s.logos.length) {
+        const rangee = document.createElement('div');
+        rangee.className = 'sec-logos';
+        s.logos.forEach((fichier, j) => {
+          const chemin = fichier.includes('/') ? fichier : DOSSIER_LOGOS + fichier;     // un simple nom de fichier = on le cherche dans medias/Logiciels/
+          const img = document.createElement('img');
+          img.src = chemin;
+          const nom = fichier.split('/').pop().replace(/\.[a-z0-9]+$/i, '').replace(/_fin$/i, '').replace(/[_-]+/g, ' ');   // Blender_fin.svg -> "Blender"
+          img.alt = nom;
+          img.title = nom;
+          img.style.setProperty('--j', j);                  // ordre d'apparition
+          rangee.appendChild(img);
+        });
+        interieur.appendChild(rangee);
+      }
       panneau.appendChild(interieur);
 
       bloc.append(bouton, panneau);
