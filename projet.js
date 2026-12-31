@@ -120,22 +120,41 @@
   // ----- les slides -----
   const conteneur = document.getElementById('shots');
 
-  // fabrique un slide (bloc de couleur, vidéo ou image) à partir de son chemin
-  function creerShot(m) {
+    // fabrique un slide : bloc de couleur, vidéo Vimeo, vidéo ou image
+  function creerShot(entree) {
+    const o = (typeof entree === 'string') ? { src: entree } : entree;   // un slide = un chemin (texte), ou un bloc { vimeo: ... }
+    const src = o.src || '';
     const shot = document.createElement('div');
     shot.className = 'shot';
 
-    if (m.startsWith('#')) {                                  // bloc de couleur
-      shot.style.setProperty('--bg', m);
-    } else if (/\.(mp4|webm|mov)$/i.test(m)) {                 // vidéo
+    if (o.vimeo) {                                            // vidéo Vimeo, avec son lecteur et ses boutons
+      let url = String(o.vimeo).replace(/&amp;/g, '&');
+      if (!/player\.vimeo\.com\/video\//.test(url)) {         // un numéro ou un lien vimeo.com/123... : on fabrique l'adresse du lecteur
+        const id = (url.match(/(\d{6,})/) || [])[1];
+        const code = (url.match(/[?&]h=([a-z0-9]+)/i) || url.match(/\/\d{6,}\/([a-z0-9]+)/i) || [])[1];   // code des vidéos non listées
+        url = 'https://player.vimeo.com/video/' + id + '?autopause=0' + (code ? '&h=' + code : '');
+      }
+      const iframe = document.createElement('iframe');
+      iframe.src = url;
+      iframe.title = o.titre || projet.titre;
+      iframe.loading = 'lazy';
+      iframe.allow = 'autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share';
+      iframe.setAttribute('allowfullscreen', '');
+      iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      iframe.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0';
+      shot.style.cssText = 'aspect-ratio:auto;height:0;background:#000;padding-top:' + (o.ratio || 56.25) + '%';   // ratio = hauteur en % de la largeur (le padding de ton code d'intégration)
+      shot.appendChild(iframe);
+    } else if (src.startsWith('#')) {                         // bloc de couleur
+      shot.style.setProperty('--bg', src);
+    } else if (/\.(mp4|webm|mov)$/i.test(src)) {              // vidéo
       const video = document.createElement('video');
-      video.src = m;
+      video.src = src;
       video.muted = true; video.loop = true; video.autoplay = true; video.playsInline = true;
       shot.classList.add('is-media');
       shot.appendChild(video);
     } else {                                                  // image
       const img = document.createElement('img');
-      img.src = m;
+      img.src = src;
       img.alt = projet.titre;
       shot.classList.add('is-media');
       shot.appendChild(img);
